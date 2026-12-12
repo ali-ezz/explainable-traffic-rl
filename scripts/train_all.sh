@@ -1,7 +1,7 @@
 #!/bin/bash
 # Parallel training runs, grouped in stages. The idqn/sdqn/ppo (+mix) 2x2 models are trained
 # directly with src/train.py (see README).
-# Usage: bash scripts/train_all.sh comm2x2 | improve | grid3 | grid3mix
+# Usage: bash scripts/train_all.sh comm2x2 | improve | improve2 | improve3 | grid3 | grid3mix
 # Each stage starts its runs in parallel (one process per run) and waits for them. Logs go to logs/.
 cd "$(dirname "$0")/.."
 mkdir -p logs

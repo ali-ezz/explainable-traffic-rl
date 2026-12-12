@@ -243,7 +243,7 @@ input that must be learned from the same amount of data (the SHAP / permutation 
 
 The picture is the same as on 2x2, which shows that the approach scales to 9 agents with the same code: normal-only independent and shared DQN fail on unseen high demand (3x3 rush 157.7 and 110.2 s vs fixed 69.4 s), while normal-only communicating DQN stays slightly below fixed-time (64.0 s); PPO trained on normal demand is robust (38.1 s);
 mixed training fixes the problem for all learners (rush 23.2–31.3 s; PPO mix 23.2 s is better than actuated 26.6 s). On light/normal demand actuated control is clearly better (6.3 s vs 11.9–14.1 s) and on uneven demand it is on par (15.0 vs 17.0 s for PPO mix).
-Training is more expensive: about 5.0× the time per run (more agents → more transitions and more decisions per episode).
+Training is more expensive: about 3 to 5× the time per run, depending on the learner (more agents → more transitions and more decisions per episode).
 
 ### 6.5 Generalisation tests
 
@@ -354,7 +354,7 @@ Trained on normal demand, PPO reaches its (simple) policy within 4 episodes and 
 
 ## 7. Explainability
 
-Four methods are implemented (`src/xai.py`, `src/xai_extra.py`) and applied to the **real decisions** of trained agents (greedy runs on test traffic of normal, rush and uneven demand; only *actionable* decisions are explained, i.e. after the minimum green). Each decision is summarised by a score, Q(East-West) − Q(North-South) (PPO: logit difference); positive means "give green to East-West". All figures and tables here exist for every agent kind on 2x2 and 3x3 in `results/xai/`.
+Four methods are implemented (`src/xai.py`, `src/xai_extra.py`) and applied to the **real decisions** of trained agents (greedy runs on test traffic of normal, rush and uneven demand; only *actionable* decisions are explained, i.e. after the minimum green). Each decision is summarised by a score, Q(East-West) − Q(North-South) (PPO: logit difference); positive means "give green to East-West". `results/xai/` holds the tables, decision trees and example explanations of each explained agent on 2x2 and 3x3; `python src/xai.py <kind>` regenerates them together with the figures.
 
 ### 7.1 SHAP (feature attribution)
 
