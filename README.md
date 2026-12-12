@@ -157,11 +157,9 @@ tests/      smoke tests
 * Counterfactuals change one feature at a time; trees are approximations, with low fidelity for pressure-reward agents.
 * Next: real road networks and demand data, turning phases, coordination through learned messages.
 
-## Team
+## Author
 
-Built by a team of six.
-
-<!-- TEAM: add names -->
+[Ali Ezz](https://github.com/ali-ezz)
 
 ## License
 
