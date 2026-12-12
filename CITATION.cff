@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Explainable Multi-Agent Reinforcement Learning for Adaptive Traffic Signal Control"
+authors:
+  - given-names: Ali
+    family-names: Ezz
+repository-code: "https://github.com/ali-ezz/explainable-traffic-rl"
+license: MIT
+keywords:
+  - multi-agent reinforcement learning
+  - traffic signal control
+  - explainable AI
+  - SUMO
