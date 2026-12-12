@@ -1,0 +1,22 @@
+|--- EW_minus_NS_cars <= -1.7
+|   |--- EW_minus_NS_cars <= -5.3
+|   |   |--- NS_queue_cars <= 11.1
+|   |   |   |--- class: NS green
+|   |   |--- NS_queue_cars >  11.1
+|   |   |   |--- class: NS green
+|   |--- EW_minus_NS_cars >  -5.3
+|   |   |--- west_cars <= 2.2
+|   |   |   |--- class: NS green
+|   |   |--- west_cars >  2.2
+|   |   |   |--- class: EW green
+|--- EW_minus_NS_cars >  -1.7
+|   |--- EW_minus_NS_cars <= 2.2
+|   |   |--- NS_queue_cars <= 0.5
+|   |   |   |--- class: EW green
+|   |   |--- NS_queue_cars >  0.5
+|   |   |   |--- class: EW green
+|   |--- EW_minus_NS_cars >  2.2
+|   |   |--- NS_queue_cars <= 3.8
+|   |   |   |--- class: EW green
+|   |   |--- NS_queue_cars >  3.8
+|   |   |   |--- class: EW green

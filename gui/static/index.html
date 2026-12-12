@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Signal Control – RL dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🚦</span>
+    <div><h1>Explainable Multi-Agent RL for Traffic Signals</h1><p>SUMO · DQN · PPO · SHAP · counterfactuals · decision rules</p></div></div>
+  <nav>
+    <button class="tab active" data-tab="live">Live simulation</button>
+    <button class="tab" data-tab="compare">Compare controllers</button>
+    <button class="tab" data-tab="help">Help</button>
+  </nav>
+  <div id="conn" class="conn off" title="connection to the simulation server">● offline</div>
+</header>
+
+<main id="tab-live" class="tabpane">
+  <aside class="panel controls">
+    <h2>Scenario</h2>
+    <label>Grid
+      <select id="grid"><option value="2">2 × 2 (4 agents)</option><option value="3">3 × 3 (9 agents)</option></select></label>
+    <label>Controller <select id="controller"></select></label>
+    <label>Traffic demand
+      <select id="demand">
+        <option value="light">Light</option><option value="normal" selected>Normal</option>
+        <option value="rush">Rush hour</option><option value="uneven">Uneven (East-West heavy)</option>
+        <option value="surge">Surge (unseen)</option><option value="blocked">Blocked road (unseen)</option>
+      </select></label>
+    <label>Traffic seed <input id="seed" type="number" min="0" max="2" value="0" title="test traffic file 0, 1 or 2"></label>
+    <div class="btnrow">
+      <button id="btn-start" class="primary">▶ Start</button>
+      <button id="btn-pause" disabled>⏸ Pause</button>
+      <button id="btn-stop" disabled>■ Stop</button>
+    </div>
+    <h2>Speed</h2>
+    <div class="speed" id="speedbtns">
+      <button data-s="1">1×</button><button data-s="5">5×</button><button data-s="10" class="on">10×</button>
+      <button data-s="30">30×</button><button data-s="100">100×</button>
+    </div>
+    <p class="hint">Speed = simulated seconds per real second.</p>
+    <h2>Legend</h2>
+    <ul class="legend">
+      <li><i class="dot" style="background:#35d07f"></i> green signal</li>
+      <li><i class="dot" style="background:#f2c94c"></i> yellow</li>
+      <li><i class="dot" style="background:#eb5757"></i> red</li>
+      <li><i class="car moving"></i> moving car</li>
+      <li><i class="car stopped"></i> waiting car</li>
+      <li><b class="badge">5</b> cars queued on an approach</li>
+    </ul>
+    <p class="hint">💡 Click an intersection (or a decision in the feed) to see <b>why</b> the agent chose that phase.</p>
+    <div id="status" class="status">Choose a scenario and press Start.</div>
+  </aside>
+
+  <section class="center">
+    <div class="canvaswrap">
+      <canvas id="map"></canvas>
+      <div id="clock" class="clock">t = 0 s</div>
+    </div>
+    <div class="cards">
+      <div class="card"><span>Cars in network</span><b id="k-veh">–</b></div>
+      <div class="card"><span>Avg queue / junction</span><b id="k-queue">–</b></div>
+      <div class="card"><span>Avg wait, all cars (s)</span><b id="k-wait">–</b></div>
+      <div class="card"><span>Trips completed</span><b id="k-arr">–</b></div>
+      <div class="card"><span>Worst lane wait (s)</span><b id="k-worst">–</b></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel charts">
+      <h2>Live metrics</h2>
+      <canvas id="ch-queue" height="110"></canvas>
+      <canvas id="ch-wait" height="110"></canvas>
+      <canvas id="ch-veh" height="110"></canvas>
+    </div>
+    <div class="panel why" id="why">
+      <h2>Why? <small id="why-title"></small></h2>
+      <div id="why-body" class="hint">Click an intersection on the map or a decision below.</div>
+    </div>
+    <div class="panel feed">
+      <h2>Decisions <small>(click one to explain it)</small></h2>
+      <ul id="feed"></ul>
+    </div>
+  </aside>
+</main>
+
+<main id="tab-compare" class="tabpane" hidden>
+  <aside class="panel controls">
+    <h2>Compare</h2>
+    <label>Grid <select id="c-grid"><option value="2">2 × 2</option><option value="3">3 × 3</option></select></label>
+    <label>Metric <select id="c-metric"></select></label>
+    <h2>Controllers</h2>
+    <div id="c-ctrls" class="checks"></div>
+    <h2>Scenarios</h2>
+    <div id="c-scen" class="checks"></div>
+    <p class="hint">Results come from the evaluation CSVs (3 test traffic files × 3 training seeds). Lower is better for
+      waiting, queue and fairness metrics. Error bars = standard deviation.</p>
+  </aside>
+  <section class="center wide">
+    <div class="panel"><h2 id="c-title">Comparison</h2><canvas id="c-chart" height="420"></canvas></div>
+    <div class="panel"><div id="c-table" class="tablewrap"></div></div>
+  </section>
+</main>
+
+<main id="tab-help" class="tabpane" hidden>
+  <section class="center wide"><div class="panel prose">
+    <h2>How to use this dashboard</h2>
+    <ol>
+      <li><b>Live simulation:</b> pick a grid, a controller and a traffic demand, press <b>Start</b>. Cars drive through SUMO; signals are
+        drawn at each stop line and the badges show how many cars wait on each approach. Use Pause and the speed buttons at any time.</li>
+      <li><b>Metrics:</b> the cards and charts update live. <i>Avg wait, all cars</i> includes cars that are still driving – a controller
+        that blocks a road cannot hide its waiting vehicles.</li>
+      <li><b>Why?</b> With a learned controller (DQN/PPO) click an intersection: you get (1) <b>SHAP</b> – how much each approach pushed the
+        decision towards North-South or East-West, (2) a <b>counterfactual</b> – the smallest queue change that would flip the decision, and
+        (3) a <b>decision-tree rule</b> – a small readable approximation of the network, with its fidelity.</li>
+      <li><b>Compare controllers:</b> bar charts of every metric for all controllers and scenarios from the evaluation results.</li>
+    </ol>
+    <h2>Controllers</h2>
+    <ul>
+      <li><b>Fixed-time</b>: 42 s green per direction, SUMO default.</li>
+      <li><b>Actuated</b>: SUMO's detector-based controller (extends green while cars arrive).</li>
+      <li><b>Independent DQN</b>: one neural network per junction. <b>Shared DQN</b>: one network for all junctions.
+        <b>Communicating DQN</b>: shared network that also sees the neighbours' queues. <b>Shared PPO</b>: actor-critic policy.</li>
+      <li>"Mixed training" models were trained on all four demand levels; the others on normal demand only.</li>
+    </ul>
+    <h2>Scenarios</h2>
+    <p>Light / Normal / Rush / Uneven are the calibrated demand levels. <b>Surge</b> adds a 20-minute burst of traffic and
+       <b>Blocked road</b> practically closes one inner road for 20 minutes; neither was seen in training.</p>
+  </div></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

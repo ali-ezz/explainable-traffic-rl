@@ -1,0 +1,7 @@
+|--- current_phase_is_EW <= 0.5
+|   |--- class: EW green
+|--- current_phase_is_EW >  0.5
+|   |--- EW_queue_cars <= 25.1
+|   |   |--- class: NS green
+|   |--- EW_queue_cars >  25.1
+|   |   |--- class: NS green

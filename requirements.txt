@@ -1,0 +1,19 @@
+eclipse-sumo==1.29.0
+libsumo==1.29.0
+traci==1.29.0
+sumolib==1.29.0
+sumo-rl==1.4.5
+# pettingzoo must stay at 1.24.3 (newer versions break sumo-rl 1.4.5)
+pettingzoo==1.24.3
+gymnasium==1.4.0
+torch==2.15.0
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+shap==0.54.1
+matplotlib==3.11.2
+seaborn==0.13.2
+fastapi==0.165.2
+uvicorn==0.55.0
+websockets==17.4

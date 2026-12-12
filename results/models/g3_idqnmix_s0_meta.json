@@ -1,0 +1,1 @@
+{"train_time_s": 2257.9448540210724, "best_episode": 194, "best_val_wait": 19.191892169904975, "grid": 3, "comm": false, "reward": "diff-waiting-time", "switch_pen": 0.0, "episodes": 240}

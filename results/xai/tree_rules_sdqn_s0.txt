@@ -1,0 +1,19 @@
+|--- current_phase_is_EW <= 0.5
+|   |--- EW_queue_cars <= 0.5
+|   |   |--- class: NS green
+|   |--- EW_queue_cars >  0.5
+|   |   |--- south_cars <= 37.3
+|   |   |   |--- class: EW green
+|   |   |--- south_cars >  37.3
+|   |   |   |--- class: NS green
+|--- current_phase_is_EW >  0.5
+|   |--- NS_queue_cars <= 32.3
+|   |   |--- EW_minus_NS_cars <= -1.1
+|   |   |   |--- class: NS green
+|   |   |--- EW_minus_NS_cars >  -1.1
+|   |   |   |--- class: EW green
+|   |--- NS_queue_cars >  32.3
+|   |   |--- south_cars <= 53.0
+|   |   |   |--- class: EW green
+|   |   |--- south_cars >  53.0
+|   |   |   |--- class: NS green
