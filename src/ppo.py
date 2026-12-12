@@ -100,7 +100,6 @@ def train(seed, episodes=200, out=None, mix=False, gamma=0.95, lam=0.95, lr=3e-4
             opt = torch.optim.Adam(ctrl.ac.parameters(), lr=lr)
         rec = Recorder(env)
         buf = {ts: dict(s=[], a=[], logp=[], v=[], r=[]) for ts in env.ts_ids}
-        pending = {}
         done, steps = False, 0
 
         def update(last_obs):

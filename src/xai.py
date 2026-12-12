@@ -12,9 +12,9 @@ Method 2 - Permutation feature importance: shuffle one feature over many real de
 Plus: a plain-language sentence for each explained decision, and a rule-based sanity check
       ("does the agent give green to the axis with the longer queue?").
 
-   python src/xai.py   -> results/xai/*.png, *.csv, example_explanations.md
+   python src/xai.py [--grid 3] [kind ...]   -> results/xai/ (figures, CSVs, trees, example_explanations_<kind>_s0.md)
 """
-import os, sys, json
+import os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
@@ -49,9 +49,8 @@ def collect_states(ctrl, demands=("normal", "rush", "uneven"), seeds=(10, 11), e
     for d in demands:
         for sd in seeds:
             env = make_env(d, sd, sumo_seed=sd, grid=grid, comm=getattr(ctrl, "comm", False))
-            obs = env.reset(); names = None
-            if names is None:
-                names = {ts: feature_names(env, ts, getattr(ctrl, 'comm', False)) for ts in env.ts_ids}
+            obs = env.reset()
+            names = {ts: feature_names(env, ts, getattr(ctrl, 'comm', False)) for ts in env.ts_ids}
             done, k = False, 0
             while not done:
                 acts = apply_max_green(env, ctrl.act(obs))
@@ -194,12 +193,11 @@ def run(kind="sdqn", seed=0, grid=2):
     ax[0].barh([names0[i] for i in o], mean_abs[o], color="#2a6fb0"); ax[0].set_title("Mean |SHAP value| (score units)")
     o2 = np.argsort(pm.values)[::-1][:12][::-1]
     ax[1].barh([names0[i] for i in o2], pm.values[o2], color="#d9822b"); ax[1].set_title("Permutation importance\n(fraction of decisions that change)")
-    fig.suptitle(f"Which state features drive the decisions? ({tag}, average over 4 intersections)")
+    fig.suptitle(f"Which state features drive the decisions? ({tag}, average over {len(ctrl.ts_ids)} intersections)")
     plt.tight_layout(); plt.savefig(os.path.join(XAI_DIR, f"feature_importance_{tag}.png"), dpi=130); plt.close()
     # grouped importance
     gi = pimp.assign(group=pimp.feature.map(group_of)).groupby("group").decision_change.mean()
     gi.to_csv(os.path.join(XAI_DIR, f"group_importance_{tag}.csv"))
-    # SHAP dependence-style plot: queue sum difference vs score
     # ---- plain-language examples (8 decisions: switches and holds)
     ts = all_ts[0]; sub = df[df.ts == ts].reset_index(drop=True)
     Xs = np.stack(sub.obs.values); names = names_all[ts]

@@ -8,7 +8,7 @@
 * /api/explain       "why?" explanation of one decision: SHAP + counterfactual + decision-tree rule
 The simulation (SUMO via libsumo) runs in a background thread; only ONE simulation can run at a time.
 """
-import os, sys, json, time, math, glob, asyncio, threading, queue as pyqueue, webbrowser
+import os, sys, json, time, math, asyncio, threading, webbrowser
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -20,10 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from common import *
 from baselines import FIXED, ACTUATED
 import xai_extra as X
-import torch, dqn, ppo          # import torch in the main thread (importing it lazily inside the simulation thread can hang)
-import faulthandler, signal
-if hasattr(signal, "SIGUSR1"):                 # not available on Windows
-    faulthandler.register(signal.SIGUSR1)
+import torch, dqn, ppo  # noqa: E401,F401  (import torch in the main thread: a lazy import inside the simulation thread can hang)
 
 app = FastAPI(title="Traffic signal control dashboard")
 app.mount("/static", StaticFiles(directory=os.path.join(HERE, "static")), name="static")
@@ -36,6 +33,9 @@ LABELS = {  # controller kind -> human-readable name
     "cdqnmix": "Communicating DQN (mixed training)", "ppomix": "Shared PPO (mixed training)",
     "sdqnpr": "Shared DQN + pressure reward", "sdqnprmix": "Shared DQN + pressure reward (mixed training)",
     "cdqnprmix": "Communicating DQN + pressure reward (mixed training)",
+    "sdqnsp": "Shared DQN + switching penalty", "sdqnq": "Shared DQN + queue reward",
+    "sdqnqsp": "Shared DQN + queue reward + penalty", "sdqnlong": "Shared DQN, 500 episodes",
+    "sdqnqlong": "Shared DQN + queue reward, 500 episodes",
 }
 
 
@@ -161,7 +161,6 @@ class Session:
                 orig()
                 self.frame_hook()
             inner._sumo_step = hooked
-            self.rec.env = env
             # Recorder wrapped _sumo_step before us; our hook wraps the Recorder's hook, so waits are tracked as well
             done = False
             while not done:

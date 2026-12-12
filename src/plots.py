@@ -38,7 +38,7 @@ def name(kind):
 
 def color(kind):
     for k in BASE_COL:
-        if base(kind).startswith(k) and not (k == "ppo" and False):
+        if base(kind).startswith(k):
             return BASE_COL[k]
     return "#999"
 

@@ -13,7 +13,7 @@ Action : index of the green phase to show next (0 = North-South, 1 = East-West).
 Reward : decrease of the accumulated waiting time of the cars at the junction
          ("diff-waiting-time"), so less waiting -> positive reward.
 """
-import os, sys, time, tempfile, shutil
+import os, sys, tempfile, shutil
 import numpy as np
 import xml.etree.ElementTree as ET
 

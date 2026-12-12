@@ -39,7 +39,7 @@ async function init() {
     if (QS.get("grid")) { $("#grid").value = QS.get("grid"); fillControllers(); await loadNetwork(); }
     ["controller", "demand", "seed"].forEach(k => QS.get(k) && ($("#" + k).value = QS.get(k)));
     if (QS.get("speed")) speed = +QS.get("speed");
-    const t0 = Date.now(); const wait = setInterval(() => { if (ws.readyState === 1) { clearInterval(wait); start(); } }, 100);
+    const wait = setInterval(() => { if (ws.readyState === 1) { clearInterval(wait); start(); } }, 100);
   }
 }
 
